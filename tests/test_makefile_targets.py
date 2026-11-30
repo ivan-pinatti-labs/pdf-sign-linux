@@ -8,6 +8,8 @@ container does have, and the cross-review recipe is checked as text.
 from __future__ import annotations
 
 import re
+import shlex
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -23,12 +25,12 @@ def recipe(target):
     return [line[1:] for line in match.group(1).splitlines()]
 
 
-def help_listing():
+def help_listing(makefile=MAKEFILE):
     """The target list `make help` prints, from its own grep and awk line."""
     [line] = [r for r in recipe("help") if "grep" in r]
     command = (
         line.lstrip("@")
-        .replace("$(firstword $(MAKEFILE_LIST))", str(MAKEFILE))
+        .replace("$(firstword $(MAKEFILE_LIST))", shlex.quote(str(makefile)))
         .replace("$$", "$")
     )
     # The command is the Makefile's own help line, not outside input.
@@ -51,6 +53,13 @@ def test_help_shows_the_cross_review_description():
         help_listing(),
         re.MULTILINE,
     )
+
+
+def test_help_reads_a_makefile_whose_path_has_spaces(tmp_path):
+    folder = tmp_path / "a checkout"
+    folder.mkdir()
+    shutil.copy(MAKEFILE, folder / "Makefile")
+    assert help_listing(folder / "Makefile") == help_listing()
 
 
 def test_cross_review_runs_the_manual_hook_over_all_files():
