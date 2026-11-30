@@ -5,7 +5,7 @@
 # checkmake reads only the first physical line of a .PHONY declaration and
 # silently drops backslash continuations, so every .PHONY here is written on
 # one line (checkmake#280).
-.PHONY: all help build rebuild selinux open inbox coverage print-shell-scripts workbench-help
+.PHONY: all help build rebuild selinux open inbox coverage print-shell-scripts workbench-help cross-review
 
 PDF_SIGN := ./pdf-sign
 INBOX ?= $(CURDIR)/inbox
@@ -37,7 +37,7 @@ endif
 help: ## Show this help
 	@echo "Usage: make <target> [FILE=path/to/file.pdf]"
 	@echo
-	@grep -hE '^[a-z]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-9s %s\n", $$1, $$2}'
+	@grep -hE '^[a-z-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
 	@echo
 	@echo "Inbox: $(PDF_SIGN_INBOX)  (override with INBOX=...)"
 	@echo
@@ -150,3 +150,11 @@ coverage: ## Test the scripts in containers, failing below 100% coverage
 # The shell scripts `make coverage` measures, one per line.
 print-shell-scripts:
 	@printf '%s\n' $(SHELL_SCRIPTS)
+
+# The cross-review hook from pre-commit-checklists, which the manual stage
+# alone runs. It runs where the reviewer CLIs and their logins are, or in L2
+# through the airlock's review broker (`l2 --review -- make cross-review`).
+# --all-files keeps pre-commit from setting unstaged changes aside, so the
+# hook can refuse a dirty tree.
+cross-review: ## Blind review of this branch by the other vendor's agent (REVIEWER=codex|claude)
+	pre-commit run cross-review --hook-stage manual --all-files

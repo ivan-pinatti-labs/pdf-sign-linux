@@ -37,7 +37,7 @@ repos:
     # Bump this to whatever https://github.com/ivan-pinatti-labs/pre-commit-checklists/releases
     # lists as latest; see that library's docs/versioning.md for what the
     # pin means and how a bump can change hook behavior.
-    rev: v3.7.4
+    rev: v3.8.0
     hooks:
       # Large-file/merge-conflict/line-ending hygiene, safe on any repo.
       - id: checklist-basic
@@ -164,6 +164,11 @@ repos:
       # Makefile is written on one line.
       - id: checklist-dev-make
         stages: [pre-commit]
+
+      # The blind cross review (AGENTS.md, "Review before a pull request"):
+      # `make cross-review`. Its manifest pins it to the manual stage, so no
+      # commit runs it.
+      - id: cross-review
 
   # CITATION.cff is the one file here that no checklist reaches. It is YAML,
   # but `identify` tags it only `text`, since the tag comes from the extension
