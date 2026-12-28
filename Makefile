@@ -88,7 +88,7 @@ PODMAN ?= $(if $(CONTAINER_HOST),podman-remote,podman)
 # renovate: datasource=docker depName=docker.io/library/python
 PYTHON_IMAGE ?= docker.io/library/python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 # renovate: datasource=docker depName=docker.io/kcov/kcov
-KCOV_IMAGE ?= docker.io/kcov/kcov:latest@sha256:7cd3feac46441191e5d2389a0ffd965d7fe1f5fadb334f7b681b71bc3f9877cc
+KCOV_IMAGE ?= docker.io/kcov/kcov:latest@sha256:321ebff811e3ead9b15eb0f10a967eacf9977200803e7a4a78958745e09a7f4f
 # The shell scripts kcov measures are discovered, not listed, so a new one is
 # held at 100% without anyone remembering to add it. A shell script is a file
 # git would commit that ends in .sh or .bash, or whose first line is a
